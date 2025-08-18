@@ -1,20 +1,21 @@
-    // Import the functions you need from the SDKs you need
-    import { initializeApp } from "firebase/app";
-    import { getMessaging, getToken } from "firebase/messaging";
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getMessaging, getToken } from "firebase/messaging";
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyBitV6MCQj4INcj_yfW4ljILifa-7ziRik",
-        authDomain: "pwa-push-notification-8649b.firebaseapp.com",
-        projectId: "pwa-push-notification-8649b",
-        storageBucket: "pwa-push-notification-8649b.firebasestorage.app",
-        messagingSenderId: "504230264197",
-        appId: "1:504230264197:web:6723b541451cb8fd2498ec",
-        measurementId: "G-HL2TYM3QF6"
-    };
+const firebaseConfig = {
+    apiKey: "AIzaSyDFuiAp6zexGw8xh81NgnZlMO0JDkDUIdY",
+    authDomain: "chattersocket.firebaseapp.com",
+    projectId: "chattersocket",
+    storageBucket: "chattersocket.firebasestorage.app",
+    messagingSenderId: "1027720984076",
+    appId: "1:1027720984076:web:658de7e82a0e01f1b36029",
+    measurementId: "G-XXLJJF6CE5"
+};
 
-    // Initialize Firebase
-    const app = initializeApp(firebaseConfig);
-    export const messaging = getMessaging(app);
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+export const messaging = getMessaging(app);
 
 // import { getMessaging, getToken } from "firebase/messaging";
 
@@ -25,7 +26,7 @@ export const generateToken = async () => {
 
         if (permission === "granted") {
             const token = await getToken(getMessaging(), {
-                vapidKey: "BAn4WwlX_0W2yPQmTwirzQ6V20xjQwQTFjcrOCwhnwbAkD1L18ZWD5rC78TW1v9ye9D8hIqcvxWJvfXwHPFUIq8"
+                vapidKey: "BIcC4lohkB34qJ0ZZk3TvsGgsFO7eMBh12vY8a-l0NlOObn8WjD6uO6ON6PXj5Mfy3-jEL4R3C_MKEouU5SEN2g"
             });
 
             if (token) {

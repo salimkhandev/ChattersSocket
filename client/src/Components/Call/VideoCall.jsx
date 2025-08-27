@@ -6,7 +6,7 @@ import { useCall } from '../../context/CallContext';
 import VideoDisplay from "./VideoDisplay";
 import { useBlock } from "../../context/BlockedCallContext";
 import { useProfile } from "../../context/ProfileContext";
-import { useCamera } from "../../context/CameraContext";
+import { useCall } from "../../context/CallContext";
 
 const ManualSDPWebRTC = forwardRef(({ receiver, socket }, ref) => {
     // const localVideoRef = useRef(null)
@@ -18,7 +18,7 @@ const ManualSDPWebRTC = forwardRef(({ receiver, socket }, ref) => {
     const [pendingOffer, setPendingOffer] = useState(null);
     const { isBlocked } = useBlock();
     const { profilePic } = useProfile();
-    const { cameraMode, toggleCameraMode } = useCamera();
+    const { cameraMode, toggleCameraMode } = useCall();
 
 
 
@@ -31,33 +31,59 @@ const ManualSDPWebRTC = forwardRef(({ receiver, socket }, ref) => {
         cleanupMedia,
     }));
 
-    const startLocalStream = async (isVideoCall = true) => {
+    const startLocalStream = async (isVideoCall = true, mode = cameraMode) => {
         try {
             setIsAudioCall(!isVideoCall);
+
             const constraints = isVideoCall
-                ? { video: { facingMode: cameraMode }, audio: true }
-                : { video: false, audio: true }
-            const stream = await navigator.mediaDevices.getUserMedia(constraints)
-            // if (localVideoRef.current) localVideoRef.current.srcObject = stream
-           
+                ? { video: { facingMode: mode }, audio: true }
+                : { video: false, audio: true };
+
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+            // Attach to local previews
             if (localVideoRef2?.current) {
                 localVideoRef2.current.srcObject = stream;
-                
             }
-           
             if (localVideoRefForOutgoing?.current) {
                 localVideoRefForOutgoing.current.srcObject = stream;
-                
             }
-            
 
-            return stream
+            // 🔥 Replace old tracks in PeerConnection
+            if (pc.current) {
+                const senders = pc.current.getSenders();
+
+                // Replace video track
+                const videoTrack = stream.getVideoTracks()[0];
+                if (videoTrack) {
+                    const videoSender = senders.find(s => s.track && s.track.kind === "video");
+                    if (videoSender) {
+                        await videoSender.replaceTrack(videoTrack);
+                    } else {
+                        pc.current.addTrack(videoTrack, stream);
+                    }
+                }
+
+                // Replace audio track (only if new one exists)
+                const audioTrack = stream.getAudioTracks()[0];
+                if (audioTrack) {
+                    const audioSender = senders.find(s => s.track && s.track.kind === "audio");
+                    if (audioSender) {
+                        await audioSender.replaceTrack(audioTrack);
+                    } else {
+                        pc.current.addTrack(audioTrack, stream);
+                    }
+                }
+            }
+
+            return stream;
         } catch (err) {
             console.error("❌ Error accessing camera/mic:", err);
-            alert('Error accessing camera/mic: ' + err.message)
-            throw err
+            alert("Error accessing camera/mic: " + err.message);
+            throw err;
         }
-    }
+    };
+
 
     useEffect(() => {
         if (currentIsVideo) {
@@ -65,33 +91,33 @@ const ManualSDPWebRTC = forwardRef(({ receiver, socket }, ref) => {
         }
     }, [cameraMode]);
 
-    const cleanupMedia = () => {
+    // const cleanupMedia = () => {
 
-        // Stop all local tracks
-        if (localVideoRef2.current?.srcObject) {
-            localVideoRef2.current.srcObject.getTracks().forEach(track => track.stop());
-            localVideoRef2.current.srcObject = null;
-        }
-        if (localVideoRefForOutgoing.current?.srcObject) {
-            localVideoRefForOutgoing.current.srcObject.getTracks().forEach(track => track.stop());
-            localVideoRefForOutgoing.current.srcObject = null;
-        }
+    //     // Stop all local tracks
+    //     if (localVideoRef2.current?.srcObject) {
+    //         localVideoRef2.current.srcObject.getTracks().forEach(track => track.stop());
+    //         localVideoRef2.current.srcObject = null;
+    //     }
+    //     if (localVideoRefForOutgoing.current?.srcObject) {
+    //         localVideoRefForOutgoing.current.srcObject.getTracks().forEach(track => track.stop());
+    //         localVideoRefForOutgoing.current.srcObject = null;
+    //     }
 
-        // Stop all remote tracks
-        if (remoteVideoRef2.current?.srcObject) {
-            remoteVideoRef2.current.srcObject.getTracks().forEach(track => track.stop());
-            // remoteVideoRef.current.srcObject = null;
-            remoteVideoRef2.current.srcObject = null;
-        }
+    //     // Stop all remote tracks
+    //     if (remoteVideoRef2.current?.srcObject) {
+    //         remoteVideoRef2.current.srcObject.getTracks().forEach(track => track.stop());
+    //         // remoteVideoRef.current.srcObject = null;
+    //         remoteVideoRef2.current.srcObject = null;
+    //     }
 
-        // Close PeerConnection
-        if (pc.current) {
-            pc.current.close();
-            pc.current = null;
-        }
+    //     // Close PeerConnection
+    //     if (pc.current) {
+    //         pc.current.close();
+    //         pc.current = null;
+    //     }
 
 
-    };
+    // };
 
 
     const waitForIceGatheringComplete = pc => {

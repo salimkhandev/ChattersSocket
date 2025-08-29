@@ -499,7 +499,7 @@ setIsConnected(false);
 
 
   return (
-    <div className="h-screen w-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 flex flex-col overflow-hidden">
+    <div className="fixed inset-0 w-full h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 flex flex-col overflow-hidden">
       <Toaster position="top-right" reverseOrder={false} />
       <AuthLoader socket={socket}/>
       {checkingAuth && (
@@ -538,17 +538,7 @@ setIsConnected(false);
               <ToggleTabs activeTab={activeTab} setActiveTab={setActiveTab} />
                 <InstallPWAButton />
             </div>
-            
-            {/* <div className="flex items-center gap-2">
-            
-              <button
-                onClick={logout}
-                className="text-red-500 hover:text-red-600 text-xs sm:text-sm flex items-center gap-1 sm:gap-2"
-              >
-                <LogOut className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
-            </div> */}
+         
             <LogoutButton logout={logout}/>
           </div>
 
@@ -696,7 +686,7 @@ setIsConnected(false);
                           </div>
 
                           {/* Message Input */}
-                          <div className="border-t bg-white">
+                          {/* <div > */}
                             <MessageInput
                               message={message}
                               setMessage={setMessage}
@@ -706,7 +696,7 @@ setIsConnected(false);
                               sender={username}
                               socket={socket}
                             />
-                          </div>
+                          {/* </div> */}
                         </div>
                       </main>
                     )}

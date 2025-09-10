@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import OnlineUserItem from "./OnlineUserItem";
 import { useAuth } from "../../context/AuthContext";
+import { useOnlineUsers } from "../../context/OnlineUsersContext";
 
 const OnlineUserList = ({
     onlineUsers,
@@ -15,7 +16,10 @@ const OnlineUserList = ({
     isChattingWindowOpen,
 }) => {
     const { username} = useAuth();
-
+    const { setOnlineUsers } = useOnlineUsers();
+    useEffect(() => {
+        setOnlineUsers(onlineUsers); // store in context
+    }, [onlineUsers]);
     const filteredUsers = onlineUsers
         .filter((u) => u.username !== username)
         .sort((a, b) => a.username.localeCompare(b.username));
@@ -29,6 +33,7 @@ const OnlineUserList = ({
                 <OnlineUserItem
                     key={idx}
                     user={user}
+                    onlineUsers={onlineUsers}
                     selectedReceiver={selectedReceiver}
                     setSelectedReceiver={setSelectedReceiver}
                     setIsChattingWindowOpen={setIsChattingWindowOpen}

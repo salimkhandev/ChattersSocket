@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React,{useEffect} from "react";
 import { useAuth } from "../../context/AuthContext";
 
 const OnlineUserItem = ({
     user,
     selectedReceiver,
+    onlineUsers,
     setSelectedReceiver,
     setIsChattingWindowOpen,
     setIsChatLoading,
@@ -14,6 +15,7 @@ const OnlineUserItem = ({
     isChattingWindowOpen,
 }) => {
     const { username} = useAuth();
+
 
     const unseen = user.sentUnseenMessages?.find(
         (m) => m.receiver === username

@@ -1,12 +1,12 @@
 "use client";
 
-import React,{useEffect} from "react";
+import React from "react";
 import { useAuth } from "../../context/AuthContext";
+import { useMedia } from "../../context/MediaContext";
 
 const OnlineUserItem = ({
     user,
     selectedReceiver,
-    onlineUsers,
     setSelectedReceiver,
     setIsChattingWindowOpen,
     setIsChatLoading,
@@ -15,6 +15,7 @@ const OnlineUserItem = ({
     isChattingWindowOpen,
 }) => {
     const { username} = useAuth();
+    const { setChat } = useMedia();
 
 
     const unseen = user.sentUnseenMessages?.find(
@@ -22,6 +23,7 @@ const OnlineUserItem = ({
     )?.unseen_count;
 
     const handleClick = () => {
+        setChat([]);
         setSelectedReceiver(user.username);
         setIsChattingWindowOpen(true);
         setIsChatLoading(true);
